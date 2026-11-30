@@ -63,6 +63,11 @@ struct ClockPage {
     unsigned long long page;
     bool reference;
 };
+
+std::vector<ClockPage> clock_pages;
+size_t clock_hand = 0;
+
+// Clock replacement algorithm
 bool clockReplacement(unsigned long long page, int max_pages) {
     for (auto &entry : clock_pages) {
         if (entry.page == page) {
@@ -70,6 +75,7 @@ bool clockReplacement(unsigned long long page, int max_pages) {
             return false;
         }
     }
+
     if (clock_pages.size() < max_pages) {
         clock_pages.push_back({page, true});
         return true;
@@ -85,10 +91,6 @@ bool clockReplacement(unsigned long long page, int max_pages) {
 
     return true;
 }
-
-std::vector<ClockPage> clock_pages;
-
-size_t clock_hand = 0;
 
 int main(int argc, char* argv[]) {
     // Modification #3
