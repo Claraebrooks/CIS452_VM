@@ -10,7 +10,6 @@ int main(int argc, char* argv[]) {
     if (ch_pid == 0) {
         // Tell parent to trace this process
         ptrace(static_cast<__ptrace_request>(PTRACE_TRACEME), getpid(), nullptr, nullptr);
-        raise(SIGSTOP); // stop myself so the parent can start tracing
         char *args[] = {(char *) "./short-loop", nullptr};
         execvp(args[0], args);
     } else {
