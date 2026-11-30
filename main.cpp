@@ -23,6 +23,7 @@ int main(int argc, char* argv[]) {
         // Start tracing at the (first) system call of the child process
         ptrace((__ptrace_request) PTRACE_SINGLESTEP, ch_pid, nullptr, nullptr);
         perror("After PTRACE_SINGLESTEP");
+        long page_size = sysconf(_SC_PAGESIZE);
         while(true) {
             pid_t who = wait(nullptr);
             if (errno)
@@ -33,7 +34,9 @@ int main(int argc, char* argv[]) {
             if (errno)
                 perror("After GET_SYSCALL_INFO");
             unsigned long long mem_addr = regs.rip;
-            std::cout << std::hex << mem_addr
+            unsigned long long page_num = mem_addr / page_size;
+           std::cout << "Address: " << std::hex << mem_addr
+            << " Page: " << page_num
             << std::dec << std::endl;
             // Continue tracing to the next system call of the child process
             ptrace((__ptrace_request) PTRACE_SINGLESTEP, ch_pid, nullptr, nullptr);
