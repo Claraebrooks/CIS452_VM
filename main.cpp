@@ -4,7 +4,7 @@
 #include <sys/wait.h>
 #include <sys/errno.h>
 #include <linux/ptrace.h>
-#inlcude <sys/user.h>
+#include <sys/user.h>
 
 int main(int argc, char* argv[]) {
     pid_t ch_pid = fork();
