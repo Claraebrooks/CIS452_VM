@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <iomanip>
 #include <list>
+#include <vector>
 
 // FIFO
 std::deque<unsigned long long> fifo_pages;
@@ -56,6 +57,38 @@ bool lru(unsigned long long page, int max_pages) {
 
     return true;
 }
+
+//CLOCK
+struct ClockPage {
+    unsigned long long page;
+    bool reference;
+};
+bool clockReplacement(unsigned long long page, int max_pages) {
+    for (auto &entry : clock_pages) {
+        if (entry.page == page) {
+            entry.reference = true;
+            return false;
+        }
+    }
+    if (clock_pages.size() < max_pages) {
+        clock_pages.push_back({page, true});
+        return true;
+    }
+
+    while (clock_pages[clock_hand].reference) {
+        clock_pages[clock_hand].reference = false;
+        clock_hand = (clock_hand + 1) % max_pages;
+    }
+
+    clock_pages[clock_hand] = {page, true};
+    clock_hand = (clock_hand + 1) % max_pages;
+
+    return true;
+}
+
+std::vector<ClockPage> clock_pages;
+
+size_t clock_hand = 0;
 
 int main(int argc, char* argv[]) {
     // Modification #3
@@ -170,6 +203,10 @@ int main(int argc, char* argv[]) {
         }
         else if (policy == "lru") {
             if (lru(page_num, max_pages)) {
+                page_faults++;
+            }
+        } else if (policy == "clock") {
+            if (clockReplacement(page_num, max_pages)) {
                 page_faults++;
             }
         }
