@@ -9,12 +9,11 @@
 #include <deque>
 #include <algorithm>
 #include <iomanip>
+#include <list>
 
+// FIFO
 std::deque<unsigned long long> fifo_pages;
-
 bool fifo(unsigned long long page, int max_pages) {
-
-    // Check if the page is already in memory
     auto it = std::find(
         fifo_pages.begin(),
         fifo_pages.end(),
@@ -24,14 +23,36 @@ bool fifo(unsigned long long page, int max_pages) {
     if (it != fifo_pages.end()) {
         return false;
     }
-
-    // Remove the oldest page if memory is full
     if (fifo_pages.size() >= max_pages) {
         fifo_pages.pop_front();
     }
-
-    // Add the new page
+    
     fifo_pages.push_back(page);
+
+    return true;
+}
+
+//LRU
+std::list<unsigned long long> lru_pages;
+bool lru(unsigned long long page, int max_pages) {
+    auto it = std::find(
+        lru_pages.begin(),
+        lru_pages.end(),
+        page
+    );
+
+    if (it != lru_pages.end()) {
+        lru_pages.erase(it);
+        lru_pages.push_back(page);
+
+        return false;
+    }
+
+    if (lru_pages.size() >= max_pages) {
+        lru_pages.pop_front();
+    }
+
+    lru_pages.push_back(page);
 
     return true;
 }
@@ -144,8 +165,13 @@ int main(int argc, char* argv[]) {
 
         if (policy == "fifo") {
             if (fifo(page_num, max_pages)) {
-            page_faults++;
-            }    
+                page_faults++;
+            }
+        }
+        else if (policy == "lru") {
+            if (lru(page_num, max_pages)) {
+                page_faults++;
+            }
         }
 
         std::cout << "[" << ref_count
