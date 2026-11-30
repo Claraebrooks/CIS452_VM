@@ -3,7 +3,6 @@
 #include <sys/ptrace.h>
 #include <sys/wait.h>
 #include <sys/errno.h>
-#include <linux/ptrace.h>
 #include <sys/user.h>
 
 int main(int argc, char* argv[]) {
