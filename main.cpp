@@ -91,6 +91,37 @@ bool clockReplacement(unsigned long long page, int max_pages) {
 
     return true;
 }
+//LFU
+struct LFUPage {
+    unsigned long long page;
+    unsigned long long frequency;
+};
+
+std::vector<LFUPage> lfu_pages;
+bool lfu(unsigned long long page, int max_pages) {
+    for (auto &entry : lfu_pages) {
+        if (entry.page == page) {
+            entry.frequency++;
+            return false;
+        }
+    }
+    if (lfu_pages.size() >= max_pages) {
+        auto victim = std::min_element(
+            lfu_pages.begin(),
+            lfu_pages.end(),
+
+            [](const LFUPage &a, const LFUPage &b) {
+                return a.frequency < b.frequency;
+            }
+        );
+
+        lfu_pages.erase(victim);
+    }
+
+    lfu_pages.push_back({page, 1});
+
+    return true;
+}
 
 int main(int argc, char* argv[]) {
     // Modification #3
@@ -209,6 +240,10 @@ int main(int argc, char* argv[]) {
             }
         } else if (policy == "clock") {
             if (clockReplacement(page_num, max_pages)) {
+                page_faults++;
+            }
+        } else if (policy == "lfu") {
+            if (lfu(page_num, max_pages)) {
                 page_faults++;
             }
         }
