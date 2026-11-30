@@ -6,6 +6,35 @@
 #include <sys/user.h>
 #include <string>
 #include <cstdio>
+#include <deque>
+#include <algorithm>
+#include <iomanip>
+
+std::deque<unsigned long long> fifo_pages;
+
+bool fifo(unsigned long long page, int max_pages) {
+
+    // Check if the page is already in memory
+    auto it = std::find(
+        fifo_pages.begin(),
+        fifo_pages.end(),
+        page
+    );
+
+    if (it != fifo_pages.end()) {
+        return false;
+    }
+
+    // Remove the oldest page if memory is full
+    if (fifo_pages.size() >= max_pages) {
+        fifo_pages.pop_front();
+    }
+
+    // Add the new page
+    fifo_pages.push_back(page);
+
+    return true;
+}
 
 int main(int argc, char* argv[]) {
     // Modification #3
@@ -86,6 +115,8 @@ int main(int argc, char* argv[]) {
     int status;
 
     long page_size = sysconf(_SC_PAGESIZE);
+    unsigned long long ref_count = 0;
+    unsigned long long page_faults = 0;
 
     // Wait for child to start executable
     if (waitpid(ch_pid, &status, 0) == -1) {
@@ -107,12 +138,22 @@ int main(int argc, char* argv[]) {
 
         // Modification #2
         unsigned long long page_num =
-            mem_addr / page_size;
+        mem_addr / page_size;
 
-        std::cout << "Address: "
-                  << std::hex << mem_addr
-                  << " Page: " << page_num
-                  << std::dec << std::endl;
+        ref_count++;
+
+        if (policy == "fifo") {
+            if (fifo(page_num, max_pages)) {
+            page_faults++;
+            }    
+        }
+
+        std::cout << "[" << ref_count
+          << "/" << page_faults
+          << "] At: "
+          << std::hex << mem_addr
+          << " Page: " << page_num
+          << std::dec << std::endl;
 
         // Move to the next instruction
         if (ptrace(PTRACE_SINGLESTEP, ch_pid,
@@ -134,7 +175,25 @@ int main(int argc, char* argv[]) {
         }
     }
 
-    std::cout << "From Parent" << std::endl;
+    double fault_percentage = 0.0;
+
+if (ref_count > 0) {
+    fault_percentage =
+        100.0 * page_faults / ref_count;
+}
+
+    std::cout << "Page Allocation: "
+          << max_pages
+          << ", RefCount: "
+          << ref_count
+          << ", Page Faults: "
+          << page_faults
+          << " ("
+          << std::fixed
+          << std::setprecision(4)
+          << fault_percentage
+          << "%)"
+          << std::endl;
 }
     return 0;
 }
