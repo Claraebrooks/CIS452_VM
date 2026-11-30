@@ -183,11 +183,7 @@ int main(int argc, char* argv[]) {
         break;
     }
 }
-    std::cout << "Policy: " << policy << std::endl;
-    std::cout << "Page allocation: " << max_pages << std::endl;
-    std::cout << "Verbose: " << verbose << std::endl;
-    std::cout << "Quiet: " << quiet << std::endl;
-    std::cout << "Executable: " << argv[i] << std::endl;
+    
     pid_t ch_pid = fork();
     if (ch_pid == 0) {
         // Tell parent to trace this process
