@@ -12,7 +12,7 @@ int main(int argc, char* argv[]) {
         // Tell parent to trace this process
         ptrace(static_cast<__ptrace_request>(PTRACE_TRACEME), getpid(), nullptr, nullptr);
         raise(SIGSTOP); // stop myself so the parent can start tracing
-        char *args[] = {(char *) "ls", (char *) "-l", nullptr};
+        char *args[] = {(char *) "./short-loop", nullptr};
         execvp(args[0], args);
     } else {
         struct user_regs_struct regs;
