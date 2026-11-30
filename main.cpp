@@ -4,14 +4,78 @@
 #include <sys/wait.h>
 #include <sys/errno.h>
 #include <sys/user.h>
+#include <string>
+#include <cstdio>
 
 int main(int argc, char* argv[]) {
+    // Modification #3
+    std::string policy = "fifo";
+    int max_pages = 10;
+    bool verbose = false;
+    bool quiet = false;
+    int i = 1;
+
+    while (i < argc) {
+
+    std::string arg = argv[i];
+
+    if (arg == "-p" && i + 1 < argc) {
+        policy = argv[i + 1];
+        i += 2;
+    }
+
+    else if (arg == "-n" && i + 1 < argc) {
+        try {
+            size_t pos;
+            std::string value = argv[i + 1];
+            max_pages = std::stoi(value, &pos);
+
+            if (pos != value.size() || max_pages <= 0) {
+                std::cerr << "Invalid page allocation\n";
+                return 1;
+            }
+        }
+        catch (...) {
+            std::cerr << "Invalid page allocation\n";
+            return 1;
+        }
+
+        i += 2;
+    }
+
+    else if (arg == "-v") {
+        verbose = true;
+        i++;
+    }
+
+    else if (arg == "-q") {
+        quiet = true;
+        i++;
+    }
+
+    else if (arg == "--") {
+        i++;
+        break;
+    }
+
+    else if (arg[0] == '-') {
+        std::cerr << "Invalid option\n";
+        return 1;
+    }
+
+    else {
+        break;
+    }
+}
+    
     pid_t ch_pid = fork();
     if (ch_pid == 0) {
         // Tell parent to trace this process
         ptrace(static_cast<__ptrace_request>(PTRACE_TRACEME), getpid(), nullptr, nullptr);
-        char *args[] = {(char *) "./short-loop", nullptr};
-        execvp(args[0], args);
+        execvp(argv[i], &argv[i]);
+        perror("execvp");
+        _exit(1);
+        
     } else {
 
     struct user_regs_struct regs;
