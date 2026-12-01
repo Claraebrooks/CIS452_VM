@@ -200,6 +200,8 @@ int main(int argc, char* argv[]) {
     long page_size = sysconf(_SC_PAGESIZE);
     unsigned long long ref_count = 0;
     unsigned long long page_faults = 0;
+    unsigned long long previous_page = 0;
+    bool first_reference = true;
 
     // Wait for child to start executable
     if (waitpid(ch_pid, &status, 0) == -1) {
