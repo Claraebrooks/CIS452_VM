@@ -1,0 +1,13 @@
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+cmake-build-*/
+build/
+*.o
+vmtrace
+short-loop
+.DS_Store
+.idea/
+main_backup.cpp
+results_backup.csv
+test.txt
