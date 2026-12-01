@@ -244,12 +244,29 @@ int main(int argc, char* argv[]) {
             }
         }
 
+        // Determine whether the page has changed
+    bool page_changed =
+        first_reference || page_num != previous_page;
+    
+    // Display output based on verbosity
+    if (!quiet && (verbose || page_changed)) {
+    
         std::cout << "[" << ref_count
-          << "/" << page_faults
-          << "] At: "
-          << std::hex << mem_addr
-          << " Page: " << page_num
-          << std::dec << std::endl;
+                  << "/" << page_faults
+                  << "] At: "
+                  << std::hex << mem_addr;
+    
+        // Only display page number when page changes
+        if (page_changed) {
+            std::cout << " Page: " << page_num;
+        }
+    
+        std::cout << std::dec << std::endl;
+    }
+    
+    // Save current page for next instruction
+    previous_page = page_num;
+    first_reference = false;
 
         // Move to the next instruction
         if (ptrace(PTRACE_SINGLESTEP, ch_pid,
