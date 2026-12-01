@@ -183,7 +183,22 @@ int main(int argc, char* argv[]) {
         break;
     }
 }
-    
+    // Validate replacement policy
+if (policy != "fifo" &&
+    policy != "lru" &&
+    policy != "clock" &&
+    policy != "lfu") {
+
+    std::cerr << "Invalid replacement policy\n";
+    return 1;
+}
+
+// Validate target executable
+if (i >= argc) {
+
+    std::cerr << "No executable provided\n";
+    return 1;
+}
     pid_t ch_pid = fork();
     if (ch_pid == 0) {
         // Tell parent to trace this process
