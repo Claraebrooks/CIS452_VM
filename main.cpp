@@ -46,7 +46,7 @@ bool lru(unsigned long long page, int max_pages) {
     return true;
 }
 
-//CLOCK Data Structure
+//CLOCK 
 struct ClockPage {
     unsigned long long page;
     bool reference;
@@ -55,7 +55,6 @@ struct ClockPage {
 std::vector<ClockPage> clock_pages;
 size_t clock_hand = 0;
 
-// CLOCK
 bool clockReplacement(unsigned long long page, int max_pages) {
     for (auto &entry : clock_pages) {
         if (entry.page == page) {
